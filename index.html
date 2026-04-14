@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nickname Generator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 1.5rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input, select {
+      font-size: 15px;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s;
+      background: #fff;
+      color: #1a1a1a;
+    }
+
+    input { flex: 1; }
+    select { flex: 0 0 150px; }
+
+    input:focus, select:focus { border-color: #888; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+      border: 1px solid #ccc;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    #gen-btn {
+      background: #1a1a1a;
+      color: #fff;
+      border-color: #1a1a1a;
+    }
+
+    #gen-btn:hover { background: #333; }
+
+    #copy-btn {
+      background: #fff;
+      color: #1a1a1a;
+      display: none;
+    }
+
+    #copy-btn:hover { background: #f5f5f0; }
+
+    .result-box {
+      background: #f5f5f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .main-nick {
+      font-size: 32px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #999;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 13px;
+      padding: 5px 13px;
+      border-radius: 8px;
+      background: #f5f5f0;
+      border: 1px solid #e0e0e0;
+      color: #555;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .chip:hover { background: #e0e0e0; color: #1a1a1a; }
+    .chip.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a1a1a; }
+      .card { background: #242424; box-shadow: 0 2px 16px rgba(0,0,0,0.4); }
+      h1 { color: #f0f0f0; }
+      input, select { background: #2e2e2e; border-color: #444; color: #f0f0f0; }
+      input:focus, select:focus { border-color: #888; }
+      #gen-btn { background: #f0f0f0; color: #1a1a1a; border-color: #f0f0f0; }
+      #gen-btn:hover { background: #ccc; }
+      #copy-btn { background: #2e2e2e; color: #f0f0f0; border-color: #444; }
+      #copy-btn:hover { background: #3a3a3a; }
+      .result-box { background: #2e2e2e; }
+      .main-nick { color: #f0f0f0; }
+      .chip { background: #2e2e2e; border-color: #444; color: #aaa; }
+      .chip:hover { background: #3a3a3a; color: #f0f0f0; }
+      .chip.active { background: #f0f0f0; color: #1a1a1a; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Nickname Generator</h1>
+    <p class="subtitle">Enter a name and pick a style</p>
+
+    <div class="row">
+      <input type="text" id="name-input" placeholder="Enter a name…" />
+      <select id="style-select">
+        <option value="fun">Fun &amp; playful</option>
+        <option value="cool">Cool &amp; edgy</option>
+        <option value="cute">Cute &amp; sweet</option>
+        <option value="gamer">Gamer tag</option>
+        <option value="random">Surprise me</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button id="gen-btn" onclick="generate()">Generate nicknames</button>
+      <button id="copy-btn" onclick="copyNick()">Copy</button>
+    </div>
+
+    <div class="result-box" id="result-box">
+      <p class="hint">Your nickname will appear here</p>
+    </div>
+
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <script>
+    const pools = {
+      fun: (n, f, l) => [
+        f + "ster", f + "meister", "Funky " + f, f + "-a-roo", "Captain " + f,
+        f + " the Great", l ? f + l[0] : f + "zzle", "Professor " + f, f + "tastic", "Sir " + f
+      ],
+      cool: (n, f, l) => [
+        f.toUpperCase() + "X", f + " Alpha", f + " Zero",
+        f + "_" + (Math.floor(Math.random() * 99) + 1), "The " + f, f + " Prime",
+        l ? f + l[0].toUpperCase() : f + "Z", "Neo" + f, f + " Elite", f + " Omega"
+      ],
+      cute: (n, f, l) => [
+        f + "ie", f + "y", f + "kins", "Little " + f, f + " Bear", f + "poo",
+        f + "boo", "Sweet " + f, f + "cake", l ? f + " " + l[0] + "ubs" : f + "muffin"
+      ],
+      gamer: (n, f, l) => {
+        const words = ["Shadow", "Dark", "Neon", "Cyber", "Blaze", "Storm", "Ghost", "Hyper", "Void", "Turbo"];
+        const sfx = ["GG", "Pro", "X", "99", "FTW", "IRL", "XP", "HQ", "404", "0"];
+        return words.map((w, i) => i % 2 === 0 ? w + f : f + sfx[i]);
+      },
+      random: (n, f, l) => {
+        const all = [
+          ...pools.fun(n, f, l), ...pools.cool(n, f, l),
+          ...pools.cute(n, f, l), ...pools.gamer(n, f, l)
+        ];
+        return all.sort(() => Math.random() - 0.5).slice(0, 10);
+      }
+    };
+
+    let picked = "";
+
+    function generate() {
+      const raw = document.getElementById("name-input").value.trim();
+      if (!raw) { alert("Please enter a name first!"); return; }
+      const parts = raw.split(/\s+/);
+      const first = parts[0];
+      const last = parts[1] || "";
+      const style = document.getElementById("style-select").value;
+      const results = pools[style](raw, first, last).filter(Boolean);
+      picked = results[0];
+      showResults(results);
+    }
+
+    function showResults(results) {
+      const box = document.getElementById("result-box");
+      box.innerHTML = `<p class="main-nick" id="main-nick">${results[0]}</p><p class="hint">tap any below to select</p>`;
+      const chips = document.getElementById("chips");
+      chips.innerHTML = results.map((n, i) =>
+        `<span class="chip${i === 0 ? " active" : ""}" onclick="selectNick(this, '${n.replace(/'/g, "&#39;")}')">${n}</span>`
+      ).join("");
+      document.getElementById("copy-btn").style.display = "block";
+    }
+
+    function selectNick(el, name) {
+      picked = name;
+      document.getElementById("main-nick").textContent = name;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function copyNick() {
+      navigator.clipboard.writeText(picked).then(() => {
+        const btn = document.getElementById("copy-btn");
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = "Copy", 1500);
+      });
+    }
+
+    document.getElementById("name-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") generate();
+    });
+  </script>
+</body>
+</html> 
